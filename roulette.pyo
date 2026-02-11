@@ -1,0 +1,334 @@
+from ast import Lambda
+from re import L
+from tkinter import *
+from tkinter.messagebox import *
+from random import * 
+from subprocess import call
+
+
+#initialisation des variables
+money = 1000
+moneymax = 0
+pos = 50
+obj = 0
+mise = 1
+pari = 1
+gg = 0
+mj = 0
+lpl = 0
+scmaxpl = 0
+psd = 'null'
+mdp = 'null'
+anticlose = True
+Newaccount = True
+rsl = 0
+
+with open('resultatpfc.txt', 'w') as r :
+        r.write('0')
+
+#fonctions selection et configuration mode de jeu
+def gm(modej) :
+    global mj
+    mj = modej
+    modedejeu.destroy()
+
+def cbon():
+    global money
+    global pos
+    global obj
+    global mj
+    global anticlose
+    try :
+        money = e_money.get()
+        pos = e_pos.get()
+        if mj == 1 :
+            obj = e_obj.get()
+        money = int(money)
+        pos = int(pos)
+        obj = int(obj)
+    except (TypeError, ValueError, NameError) :
+            showerror ("Error", "Valeur incorrecte")
+    if money < 0 or pos < 0 :
+        showerror("Error", "Les valeurs doivent être suppérieurs a 0")
+    else : 
+        anticlose = False
+        c.destroy()
+
+def psdbon() :
+    global psd
+    global mdp
+    global Newaccount
+    global anticlose
+    global scmaxpl
+    global lpl
+    global moneymax
+
+    psd = e_psd.get()
+    mdp = e_mdp.get()
+
+    with open('scoreboard.txt', 'r') as psdv :
+        l = psdv.readlines()
+        for line in l :
+            lpl += 1
+            
+            v = line.split(' ')
+            if psd != '' and mdp != '' :
+                if v[0] == psd :
+                    Newaccount = False
+                    moneymax = float(v[1])
+                    if v[0] == psd and v[2] == str(mdp) :
+                        scmaxpl = v[1]
+                        showinfo('Bienvenue', 'Bienvenue {} !'.format(psd))
+                        anticlose = False
+                        c.destroy()
+                    else :
+                        showerror("Error", "Mot de passe incorrect")
+                    break
+        else :
+            Newaccount = True
+            if psd != ' ' or mdp != ' ' :
+                anticlose = False
+                c.destroy()
+
+    if Newaccount == True :
+            with open('scoreboard.txt', 'a') as new :
+                new.write('{} {} {} \n'.format(psd, 0, mdp))
+            Newaccount = False
+
+    
+#fenetre sélection du mode de jeu
+modedejeu = Tk()
+modedejeu.title("sélection du mode de jeu")
+
+b_mbut = Button(modedejeu, text = "Mode objectif", command = (lambda : gm(1)))
+b_minfini = Button(modedejeu, text = "Mode infini",command = (lambda : gm(2)))
+b_comp = Button(modedejeu, text = 'Mode Compétitif', command = (lambda : gm(3)))
+b_quitter = Button(modedejeu, text = "Quitter", command = modedejeu.quit)
+
+
+b_mbut.grid(row = 1, column = 1)
+b_minfini.grid(row  = 2, column = 1)
+b_comp.grid(row = 3, column = 1)
+b_quitter.grid(row = 2, column = 2)
+
+modedejeu.mainloop()
+
+#configuration du mode de jeu choisi
+while anticlose == True :
+    c = Tk()
+    c.title("Configuration")
+
+    m_scrb = Label(c, text = "Attention, pour faire parti du scoreboard, l'argent de départ doit être de 1000$ et le nombre de case égal a 50.")
+    l_money = Label(c, text = "Argent de départ : ")
+    l_pos = Label(c, text = "Nombre de cases sur la roulette :")
+    e_money = Entry(c)
+    e_pos = Entry(c)
+    b_valid = Button(c, text = "Confirmer", command = (lambda : cbon()))
+
+    l_obj = Label(c, text = 'objectif a atteindre :')
+    e_obj = Entry(c)
+
+    if mj != 3 :
+        l_money.grid(row= 2, column= 1)
+        e_money.grid(row = 3, column = 1)
+        l_pos.grid(row = 4, column = 1)
+        e_pos.grid(row = 5, column = 1)
+        b_valid.grid(row = 20, column = 1)
+        if mj == 1 :
+            l_obj.grid(row = 6, column = 1)
+            e_obj.grid(row = 7, column = 1)
+            e_obj.insert(1, 2000)
+        else :
+            m_scrb.grid(row = 1, column = 1)
+
+        e_money.insert(1, 1000)
+        e_pos.insert(1, 50)
+    else :
+        m_psd = Label(c, text = 'Nom : ')
+        e_psd = Entry(c)
+        m_mdp = Label(c, text = 'Mot de passe :')
+        e_mdp = Entry(c, show = '*')
+        b_vpsd = Button(c, text = 'Valider', command = (lambda : psdbon()))
+
+        m_psd.grid(row = 1, column = 1)
+        e_psd.grid(row = 2, column = 1)
+        m_mdp.grid(row = 3, column = 1)
+        e_mdp.grid(row = 4, column = 1)
+        b_vpsd.grid(row = 5, column = 1)
+
+
+    c.mainloop()
+#récupération des scales
+
+def setmise(a):
+    global mise
+    mise = s_mise.get()
+
+def setpari(b):
+    global pari
+    pari = s_pari.get()
+
+def tourner():
+
+    #récupération des variables
+    global mise
+    global pari
+    global money
+    global gg
+    global moneymax
+    global lpl
+    global scmaxpl
+    global mdp
+    global psd
+
+    try :
+        mise = (int(mise))
+        pari = (int(pari))
+        money = (int(money))
+        gg = (int(gg))
+    except (TypeError) :
+        mise = s_mise.get()
+        pari = s_pari.get()
+
+    #rng du nombre gagnant
+    gg = randint (1,pos)
+    m_animation.config(text = str(gg))
+
+    #calculs et mise a jour de l'argent
+    money -= mise
+
+    if pari == gg :
+        money += 2 * mise
+        m_money.config(text = "argent restant : " + str(money))
+        s_mise.config(to = money)
+        showinfo("transactions", "argent dépensé : " + str(mise) + "\n argent gagné : " + str(2*mise))
+    
+    elif pari % 2 == gg % 2 :
+        money += 1.5 * mise
+        m_money.config(text = "argent restant : " + str(money))
+        s_mise.config(to = money)
+        showinfo("transactions", "argent dépensé : " + str(mise) + "\n argent gagné : " + str(1.5*mise))
+    
+    else :
+        m_money.config(text = "argent restant : " + str(money))
+        s_mise.config(to = money)
+        showinfo("transactions", "argent dépensé : " + str(mise))
+
+    if moneymax < money :
+        global lpl
+        global psd
+        global mdp
+        moneymax = money
+        with open('scoreboard.txt', 'r') as fscrb :
+            
+            p = fscrb.readlines()
+            print(p)
+            print(lpl)
+            p[lpl - 1] = "{} {} {} \n".format(psd, moneymax, mdp)
+
+        with open('scoreboard.txt', 'w') as escrb :
+            escrb.writelines(p)
+
+
+ 
+
+    if money <= 0 :
+        showinfo("Perdu !", "Vous n'avez plus d'argent ! vous avez perdu :c")
+        showinfo('gagnez un duel de pierre feuille ciseaux pour remporter 1K$')
+        call("python pierre_feuille_ciseaux.pyo")
+        with open('resultatpfc.txt', 'r') as q :
+            q.readlines()
+            if q == 1 :
+                showinfo('dommage', 'vous avez perdu')
+                f.quit()
+            if q == 2 :
+                showinfo('bravo', 'vous avez gagner')
+                money = 1000
+
+                    
+
+        
+
+
+
+#Règles
+def rules():
+    showinfo("Règles", """
+    Bienvenue dans le jeu de la roulette !
+    Vous démarrez avec 1000 euros.
+    Vous devez choisir une mise (premier slide) et un nombre entre 1 et 50 (deuxième slide) sur lequel vouz pariez !
+    Si vous tomber sur le nombre exacte, vore mise sera doublée et vous garderez les gains !
+    Si vous tombez sur un nombre de la même parité, vous gagnez 1,5x votre mise.
+    Attention ! Si votre argent tombe a 0, vous perdez !
+    Atteignez le plus haut score !
+    Bonne chance !""")
+
+def scrb() :
+    malistp = '\n '
+    malists = '\n '
+    count = 0
+    with open('scoreboard.txt', 'r') as rscrb :
+        lecture = rscrb.readlines()
+        for lines in lecture :
+            sline = lines.split(' ')
+            malistp = str(malistp + sline[0] + '\n')
+            malists = str(malists + '$' + sline[1] + '\n')
+            count +=1
+            if count == 10 :
+                break
+        while count < 10 :
+            malistp = str(malistp + '-' + '\n')
+            malists = str(malists + '-' + '\n')
+            count += 1
+
+    scoreboard = Toplevel()
+    Titre = Label(scoreboard, text = "Scoreboard :")
+    nums = Label(scoreboard, text = "1  |\n2  |\n3  |\n4  |\n5  |\n6  |\n7  |\n8  |\n9  |\n10|")
+    listep = Label(scoreboard, text = str(malistp))
+    listes = Label(scoreboard, text = str(malists))
+
+    Titre.grid(row = 1, column = 2)
+    nums.grid(row = 2, column = 1)
+    listep.grid(row = 2, column = 2)
+    listes.grid(row = 2, column = 3)
+
+    scoreboard.mainloop
+
+
+f = Tk()
+f.title("Roulette")
+if mj == 1 :
+    f.title("Roulette : Mode objectif")
+elif mj == 2 :
+    f.title("Roulette : Mode Infini")
+else :
+    f.title('Roulette : Mode Compétitif')
+
+
+mise = IntVar()
+pari = IntVar()
+s_mise = Scale(f, orient = 'horizontal', from_ = 1, to = money, label = "Choisissez le montant de votre mise :", length = 1000, command = setmise)
+s_pari = Scale(f, orient = 'horizontal', from_ = 1, to = pos, label = "Choisissez le nombre sur lequel vous souhaitez miser : ", length = 1000, command = setpari)
+m_money = Label(f, text = "argent restant : " + str(money))
+m_obj = Label(f, text = "objectif : " + str(obj))
+b_tourne = Button(f, text = "faire tourner la roulette", command = (lambda : tourner()))
+m_roue = Label(f, text = "Roulette : ")
+m_animation = Label(f, text = str(gg))
+b_rules = Button(f, text = "Règles", command = (lambda: rules()))
+b_quit = Button(f, text = "quitter", command = f.quit)
+b_scrb = Button(f, text = 'Scoreboard', command = (lambda: scrb()))
+
+
+m_money.grid (row = 1, column = 1)
+s_mise.grid(row = 3, column = 1)
+s_pari.grid(row = 4, column = 1)
+b_tourne.grid(row = 5, column = 1)
+m_roue.grid(row = 6, column = 1)
+m_animation.grid(row = 7, column = 1)
+b_rules.grid(row = 8, column = 1)
+b_quit.grid(row = 10, column = 1)
+b_scrb.grid(row = 9, column = 1)
+if mj == 1 :
+    m_obj.grid(row = 2, column = 1)
+
+f.mainloop()

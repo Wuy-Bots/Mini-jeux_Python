@@ -1,0 +1,79 @@
+from tkinter import *
+from tkinter.messagebox import *
+from random import * 
+
+#création des variables
+
+scorej = 0
+scorepc = 0
+resultat = 0
+
+def choix(choix):
+
+    global scorej
+    global scorepc
+
+    #choix du pc
+
+    choixpc = randint(1,3)
+    print (choixpc)
+
+    #calculs du résultat
+
+    if choix == choixpc :
+        showinfo("résultat", "égalité !")
+        res()
+
+    elif choix == 1 and choixpc == 2 or choix == 2 and choixpc == 3 or choix == 3 and choixpc == 1 :
+        showinfo("résultat", "l'odinateur gagnes !")
+        scorepc += 1
+        m_score.configure(text = "score : " + str(scorej) + " - " + str(scorepc))
+        res()
+
+    else :
+        showinfo("résultat", "le joueur gagnes !")
+        scorej += 1
+        m_score.configure(text = "score : " + str(scorej) + " - " + str(scorepc))
+        res()
+
+
+
+def res() :
+    print('res')
+    global scorej
+    global scorepc
+    print (scorej, ' - ', scorepc)
+    if int(scorej) == 3 :
+        with open('resultatpfc.txt', 'w') as r :
+            r.write('1')
+            print ('ok')
+            pfc.destroy()
+
+
+    if int(scorepc) == 3 :
+        with open('resultatpfc.txt', 'w') as r :
+            r.write('2')
+            pfc.destroy()
+
+
+
+#fenêtre et boutons
+
+pfc = Tk()
+pfc.title("Pierre feuille ciseaux")
+
+b_pierre = Button(pfc, text = "Pierre", command = (lambda: choix(1)))
+b_feuille = Button(pfc, text = "Feuille", command = (lambda: choix(2)))
+b_ciseaux = Button(pfc, text = "Ciseaux", command = (lambda: choix(3)))
+m_score = Label(pfc, text = "score : " + str(scorej) + " - " + str(scorepc))
+m_text = Label(pfc, text = "Que voulez-vous jouer ? :")
+b_quit = Button(pfc, text = "Quitter", command = pfc.quit)
+
+b_pierre.grid(row = 1, column = 2)
+b_feuille.grid(row = 1, column = 3)
+b_ciseaux.grid(row = 1, column = 4)
+m_score.grid(row = 2, column = 1)
+m_text.grid(row = 1, column = 1)
+b_quit.grid(row = 2, column = 4)
+
+pfc.mainloop()

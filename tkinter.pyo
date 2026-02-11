@@ -1,0 +1,43 @@
+from tkinter import *
+from random import *
+from subprocess import call
+
+#_________Jeux
+
+#Pierre feuille ciseaux 2 joueurs
+
+def pfc2():
+    call("python pierre_feuille_ciseaux_2j.pyo")
+
+#Pierre feuille ciseaux 1 joueur
+
+def pfc():
+    call("python pierre_feuille_ciseaux.pyo")
+
+#jeu de la roulette
+def roulette():
+    call("python roulette.pyo")
+
+#Morpion
+def morpion():
+    call("python morpion.pyo")
+
+
+#_________interface pricipale
+f = Tk()
+f.title("Jeux")
+
+b_pfc2 = Button(f, text = "Pierre feuille ciseaux 2 joueurs", command = (lambda: pfc2()))
+b_pfc = Button(f, text = "Pierre feuille ciseaux 1 joueur", command = (lambda: pfc()))
+b_roulette = Button(f, text = "Jeu de la roulette", command = (lambda: roulette()))
+b_morpion = Button(f, text = "Morpion", command = (lambda: morpion()))
+b_quit = Button(f, text = "quitter", command = f.quit)
+
+b_pfc2.grid(row = 1, column = 1)
+b_pfc.grid(row = 2, column = 1)
+b_roulette.grid(row = 3, column = 1)
+b_morpion.grid(row = 4, column = 1)
+b_quit.grid(row = 2, column = 2)
+
+
+f.mainloop()

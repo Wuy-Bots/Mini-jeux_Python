@@ -1,0 +1,6 @@
+import sys
+from unittest import result
+
+sys.path.append("pierre_feuille_ciseaux.pyo")
+from "C:\Users\Tymothé Lagarde\Desktop\Dossiers Bureau\programmes\\regroupement\pierre_feuille_ciseaux.pyo" import *
+print(resultat)
